@@ -1,0 +1,2 @@
+<?php /** @var string $page */ ?>
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Страница не найдена</title><link rel="stylesheet" href="styles.css"></head><body><main class="container page"><section class="panel"><p class="eyebrow">Ошибка 404</p><h1>Страница не найдена</h1><p>Для параметра page=<?= e($page) ?> нет обработчика.</p><a href="index.php">Вернуться к заметкам</a></section></main></body></html>

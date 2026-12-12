@@ -1,0 +1,20 @@
+<?php
+/** @var array $notes */
+/** @var array $users */
+/** @var array $scenarios */
+/** @var string $displayName */
+/** @var string $message */
+/** @var string $error */
+?>
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Менеджер заметок — PHP sessions</title><link rel="stylesheet" href="styles.css"></head>
+<body><header class="top"><div class="container top-inner"><a class="brand" href="index.php">Листок</a><span>Пользователь: <strong><?= e($displayName) ?></strong></span></div></header>
+<main class="container page"><section class="intro"><p class="eyebrow">Практическая работа № 6</p><h1>Менеджер заметок</h1><p>Заметки читаются и сохраняются в JSON, имя пользователя хранится в сессии.</p></section>
+<?php if ($message !== ''): ?><div class="alert success" role="status"><?= e($message) ?></div><?php endif; ?>
+<?php if ($error !== ''): ?><div class="alert error" role="alert"><?= e($error) ?></div><?php endif; ?>
+<div class="layout"><section class="panel" aria-labelledby="notes-title"><div class="panel-heading"><div><p class="eyebrow">JSON-хранилище</p><h2 id="notes-title">Мои заметки</h2></div><span class="count"><?= count($notes) ?></span></div>
+<?php if ($notes === []): ?><p class="empty">Заметок пока нет. Добавьте первую ниже.</p><?php else: ?><ul class="note-list"><?php foreach ($notes as $note): ?><li><span class="note-check <?= !empty($note['done']) ? 'is-done' : '' ?>" aria-hidden="true"><?= !empty($note['done']) ? '✓' : '·' ?></span><span class="note-title <?= !empty($note['done']) ? 'is-done' : '' ?>"><?= e((string) ($note['title'] ?? 'Без названия')) ?></span><small>#<?= (int) ($note['id'] ?? 0) ?></small></li><?php endforeach; ?></ul><?php endif; ?>
+<form class="add-form" method="post" action="index.php"><input type="hidden" name="action" value="add_note"><label for="title">Новая заметка</label><div class="form-row"><input id="title" name="title" type="text" minlength="3" maxlength="120" required placeholder="Например, проверить макет"><button type="submit">Добавить</button></div><small>Пустые и слишком короткие заголовки не сохраняются.</small></form></section>
+<aside class="side-column"><section class="panel" aria-labelledby="session-title"><p class="eyebrow">Сессия</p><h2 id="session-title">Имя пользователя</h2><p class="muted">Текущее значение: <strong><?= e($displayName) ?></strong></p><form class="session-form" method="post" action="index.php"><input type="hidden" name="action" value="set_name"><label for="display_name">Выбрать пользователя</label><select id="display_name" name="display_name"><?php foreach ($users as $user): ?><option value="<?= e((string) ($user['name'] ?? '')) ?>"<?= $displayName === ($user['name'] ?? '') ? ' selected' : '' ?>><?= e((string) ($user['name'] ?? '')) ?></option><?php endforeach; ?></select><button type="submit">Сохранить в сессии</button></form><form method="post" action="index.php"><input type="hidden" name="action" value="clear_name"><button class="button-secondary" type="submit">Сбросить имя</button></form></section>
+<section class="panel scenarios" aria-labelledby="scenario-title"><p class="eyebrow">Источник: session_scenarios.json</p><h2 id="scenario-title">Сценарии</h2><ul><?php foreach ($scenarios as $scenario): ?><li><strong><?= e((string) ($scenario['scenario'] ?? '')) ?></strong><span>ожидается: <?= e((string) ($scenario['expected'] ?? '')) ?></span></li><?php endforeach; ?></ul><p class="muted small">Обычная вкладка и приватное окно имеют разные сессии.</p></section></aside></div>
+<section class="explanation"><h2>Путь данных</h2><p><code>public/index.php</code> обрабатывает запрос, <code>src/functions.php</code> читает и сохраняет JSON, затем подготовленные данные передаются в <code>templates/list.php</code>. Представление отвечает за HTML и не открывает файлы напрямую.</p></section></main><footer class="footer"><div class="container">POST → сохранение → redirect → GET: обновление страницы не повторяет добавление.</div></footer></body></html>
